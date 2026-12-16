@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+---
+<BaseLayout title="关于">
+  <section class="page-heading">
+    <p class="eyebrow">ABOUT</p>
+    <h1>关于我</h1>
+  </section>
+
+  <div class="prose about">
+    <p>你好，我是 {siteConfig.author}。</p>
+    <p>这里是我的个人博客，用来记录、阅读、生活以及一些不太重要但值得留下来的思考。</p>
+    <h2>关于这个博客</h2>
+    <p>博客使用 Astro 构建，源码托管在 GitHub，通过 Cloudflare Pages 自动部署。</p>
+  </div>
+</BaseLayout>

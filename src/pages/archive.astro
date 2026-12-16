@@ -1,0 +1,130 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => {
+    const dateA = new Date(a.data.pubDate).getTime();
+    const dateB = new Date(b.data.pubDate).getTime();
+    // 日期新到旧；同一天按文章 ID（文件名）升序，确保顺序稳定
+    return dateB - dateA || a.id.localeCompare(b.id);
+  });
+
+const groupedPosts = posts.reduce((groups, post) => {
+  const date = new Date(post.data.pubDate);
+  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const existing = groups.find(group => group.dateKey === key);
+  if (existing) {
+    existing.posts.push(post);
+  } else {
+    groups.push({ dateKey: key, dateLabel: date.toLocaleDateString("zh-CN"), posts: [post] });
+  }
+  return groups;
+}, []);
+---
+<BaseLayout title="归档">
+  <section class="page-heading">
+    <p class="eyebrow">ARCHIVE</p>
+    <h1>文章归档</h1>
+    <p>按日期整理所有文章，点击日期即可展开查看当天内容。</p>
+  </section>
+
+  <div class="archive-days">
+    {groupedPosts.map(group => (
+      <details class="archive-day">
+        <summary>
+          <span class="archive-date">{group.dateLabel}</span>
+          <span class="archive-count">{group.posts.length} 篇文章</span>
+          <span class="archive-toggle" aria-hidden="true">＋</span>
+        </summary>
+        <div class="archive-day-posts">
+          {group.posts.map(post => (
+            <article class="archive-post">
+              <div class="post-date">{post.data.pubDate.toLocaleDateString("zh-CN")}</div>
+              <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+              <div class="tags">
+                {post.data.tags.map(tag => <span>#{tag}</span>)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </details>
+    ))}
+  </div>
+  <style>
+    .archive-days {
+      display: grid;
+      gap: 0.85rem;
+      padding-bottom: 5rem;
+    }
+    .archive-day {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .archive-day summary {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 1.1rem;
+      cursor: pointer;
+      list-style: none;
+    }
+    .archive-day summary::-webkit-details-marker {
+      display: none;
+    }
+    .archive-date {
+      font-weight: 650;
+    }
+    .archive-count {
+      color: var(--muted, #888);
+      font-size: 0.9rem;
+    }
+    .archive-toggle {
+      margin-left: auto;
+      font-size: 1.2rem;
+      transition: transform 160ms ease;
+    }
+    .archive-day[open] .archive-toggle {
+      transform: rotate(45deg);
+    }
+    .archive-day-posts {
+      padding: 0 1.4rem 0.8rem;
+      border-top: 1px solid var(--line);
+    }
+    .archive-post {
+      padding: 1.35rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .archive-post:last-child {
+      border-bottom: 0;
+    }
+    .archive-post h3 {
+      margin: 0.3rem 0 0.45rem;
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.35rem;
+      line-height: 1.55;
+    }
+    .archive-post h3 a:hover {
+      color: var(--accent);
+    }
+    .archive-post p {
+      color: var(--muted);
+      margin: 0.45rem 0 0.8rem;
+      line-height: 1.8;
+    }
+    @media (max-width: 650px) {
+      .archive-day-posts {
+        padding: 0 1rem 0.5rem;
+      }
+      .archive-post {
+        padding: 1.1rem 0 1.25rem;
+      }
+      .archive-post h3 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</BaseLayout>

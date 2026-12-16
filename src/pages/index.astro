@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => {
+    const dateA = new Date(a.data.pubDate).getTime();
+    const dateB = new Date(b.data.pubDate).getTime();
+    // 日期新到旧；同一天按文章 ID（文件名）升序，确保顺序稳定
+    return dateB - dateA || a.id.localeCompare(b.id);
+  });
+---
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">PERSONAL BLOG</p>
+    <h1>你好，欢迎来到<br /><em>{siteConfig.title}</em></h1>
+    <p>{siteConfig.description}</p>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <h2>最近文章</h2>
+      <a href="/archive">查看全部 →</a>
+    </div>
+
+    <div class="post-list">
+      {posts.map(post => (
+        <article class="post-card">
+          <div class="post-date">{post.data.pubDate.toLocaleDateString("zh-CN")}</div>
+          <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+          <p>{post.data.description}</p>
+          <div class="tags">
+            {post.data.tags.map(tag => <span>#{tag}</span>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

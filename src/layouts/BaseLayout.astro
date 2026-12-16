@@ -1,0 +1,59 @@
+---
+import { siteConfig } from "../config";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = siteConfig.title, description = siteConfig.description } = Astro.props;
+const fullTitle = title === siteConfig.title ? title : `${title} · ${siteConfig.title}`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{fullTitle}</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">{siteConfig.title}</a>
+        <nav>
+          {siteConfig.nav.map((item) => <a href={item.href}>{item.label}</a>)}
+          <button class="theme-toggle" aria-label="切换深色模式" type="button">☾</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>© {new Date().getFullYear()} {siteConfig.author}</span>
+        <span>Powered by Astro</span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      const key = "theme";
+      const saved = localStorage.getItem(key);
+      if (saved === "dark") document.documentElement.classList.add("dark");
+
+      document.querySelector(".theme-toggle")?.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.setItem(
+          key,
+          document.documentElement.classList.contains("dark") ? "dark" : "light"
+        );
+      });
+    </script>
+  </body>
+</html>
